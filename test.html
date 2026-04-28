@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clone - Independent Scroll Sections</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Helvetica Neue', Arial, sans-serif; }
+        body { background-color: #050505; color: #fff; overflow-x: hidden; }
+        
+        header {
+            position: fixed; top: 0; width: 100%; padding: 20px 50px;
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(5, 5, 5, 0.8); z-index: 1000;
+        }
+        .logo { font-size: 24px; font-weight: 900; }
+        
+        .normal-section { padding: 100px 50px; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+        h1 { font-size: 4rem; margin-bottom: 20px; }
+
+        /* =========================================
+           섹션 1: 순수 가로 스크롤 영역 (Horizontal)
+           ========================================= */
+        .horizontal-container { height: 400vh; position: relative; }
+        .h-sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; background: #111; }
+        .h-track { display: flex; width: 400vw; height: 100vh; will-change: transform; }
+        .h-item { width: 100vw; height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+        .h-item h2 { font-size: 4rem; }
+        .h-item p { font-size: 1.5rem; color: #888; margin-top: 10px; }
+        
+        .bg-h1 { background: #1a1a1a; } .bg-h2 { background: #222; }
+        .bg-h3 { background: #2a2a2a; } .bg-h4 { background: #333; }
+
+        /* =========================================
+           섹션 2: 제자리 세로 애니메이션 영역 (Vertical)
+           ========================================= */
+        .vertical-container { height: 400vh; position: relative; }
+        .v-sticky { 
+            position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; 
+            justify-content: center; align-items: center; overflow: hidden;
+            background-color: #050505; /* JS로 변환될 배경색 */
+        }
+        .v-content { text-align: center; }
+        .v-content h2 { font-size: 5rem; font-weight: 900; transform: scale(1); will-change: transform, opacity; }
+        .v-content p { font-size: 1.5rem; margin-top: 20px; opacity: 0; transition: opacity 0.3s; }
+        
+        footer { padding: 50px; text-align: center; background-color: #000; color: #666; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">Test.</div>
+    </header>
+
+    <div class="normal-section">
+        <h1>Independent Sections</h1>
+        <p>스크롤을 내리면, 가로 영역과 세로 애니메이션 영역이 차례대로 등장합니다.</p>
+    </div>
+
+    <div class="horizontal-container" id="h-container">
+        <div class="h-sticky">
+            <div class="h-track" id="h-track">
+                <div class="h-item bg-h1"><h2>Horizontal 01</h2><p>오직 왼쪽으로만 밀립니다.</p></div>
+                <div class="h-item bg-h2"><h2>Horizontal 02</h2><p>가로 스크롤 하이재킹</p></div>
+                <div class="h-item bg-h3"><h2>Horizontal 03</h2><p>디자인 스튜디오의 기본기죠</p></div>
+                <div class="h-item bg-h4"><h2>Horizontal 04</h2><p>이제 다음 섹션으로 넘어갑니다.</p></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="vertical-container" id="v-container">
+        <div class="v-sticky" id="v-bg">
+            <div class="v-content">
+                <h2 id="v-text">Vertical Impact</h2>
+                <p id="v-desc">스크롤에 반응하여 요동치는 텍스트</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="normal-section">
+        <h1>End of Journey</h1>
+        <p>다시 일반 스크롤 영역으로 빠져나왔습니다.</p>
+    </div>
+
+    <footer><p>&copy; 2026 Crafted Framework</p></footer>
+
+    <script>
+        // 가로 섹션 요소
+        const hContainer = document.getElementById('h-container');
+        const hTrack = document.getElementById('h-track');
+
+        // 세로 애니메이션 섹션 요소
+        const vContainer = document.getElementById('v-container');
+        const vBg = document.getElementById('v-bg');
+        const vText = document.getElementById('v-text');
+        const vDesc = document.getElementById('v-desc');
+
+        window.addEventListener('scroll', () => {
+            const scrollY = window.scrollY;
+            const winH = window.innerHeight;
+
+            /* --- 1. 가로 스크롤 섹션 통제 --- */
+            const hTop = hContainer.offsetTop;
+            const hHeight = hContainer.offsetHeight - winH;
+            const hScroll = scrollY - hTop;
+
+            if (hScroll >= 0 && hScroll <= hHeight) {
+                // 영역 안: 가로 이동
+                const hPercent = hScroll / hHeight;
+                hTrack.style.transform = `translateX(-${hPercent * (window.innerWidth * 3)}px)`;
+            } else if (hScroll > hHeight) {
+                // 영역 지남
+                hTrack.style.transform = `translateX(-${window.innerWidth * 3}px)`;
+            } else {
+                // 영역 도달 전
+                hTrack.style.transform = `translateX(0px)`;
+            }
+
+            /* --- 2. 세로 애니메이션 섹션 통제 --- */
+            const vTop = vContainer.offsetTop;
+            const vHeight = vContainer.offsetHeight - winH;
+            const vScroll = scrollY - vTop;
+
+            if (vScroll >= 0 && vScroll <= vHeight) {
+                // 영역 안: 제자리 애니메이션
+                const vPercent = vScroll / vHeight;
+                
+                // 배경색 변화 (어두운 회색 -> 강렬한 붉은색)
+                const hue = Math.floor(0 + (vPercent * 10)); // 붉은 톤 유지
+                const saturation = Math.floor(vPercent * 100); 
+                const lightness = Math.floor(5 + (vPercent * 40));
+                vBg.style.backgroundColor = `hsl(${hue}, ${saturation}%, ${lightness}%)`;
+
+                // 텍스트 크기 팽창 (1배에서 3배까지 커짐)
+                const scale = 1 + (vPercent * 2);
+                vText.style.transform = `scale(${scale})`;
+
+                // 설명 텍스트 서서히 등장
+                vDesc.style.opacity = vPercent > 0.3 ? 1 : 0;
+
+            } else if (vScroll > vHeight) {
+                // 영역 지남: 최종 상태 고정
+                vBg.style.backgroundColor = `hsl(10, 100%, 45%)`;
+                vText.style.transform = `scale(3)`;
+                vDesc.style.opacity = 1;
+            } else {
+                // 영역 도달 전: 초기화
+                vBg.style.backgroundColor = `#050505`;
+                vText.style.transform = `scale(1)`;
+                vDesc.style.opacity = 0;
+            }
+        });
+    </script>
+</body>
+</html>
